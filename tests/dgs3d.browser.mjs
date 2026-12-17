@@ -163,6 +163,28 @@ try {
   assert.equal(twoDPointerTarget.open,'1');
   await clickAt(twoDPointerTarget.point);
   assert.equal(await evaluate(`__boards.raum.__liaSceneMode`),'2d','2D option must receive a real pointer click');
+
+  await clickAt(modeTriggerTarget);
+  const collapsedViewMenu = await evaluate(`(() => {
+    const container = __boards.raum.containerObj;
+    const toggle = container.querySelector('.lia-dgs-menu-button');
+    const trigger = container.querySelector('.lia-coordinate-scene-mode-button');
+    const popupWasOpen = trigger.getAttribute('aria-expanded');
+    toggle.click();
+    return {
+      label: trigger.textContent,
+      popupWasOpen,
+      popupOpen: trigger.getAttribute('aria-expanded'),
+      visibility: getComputedStyle(trigger).visibility
+    };
+  })()`);
+  assert.deepEqual(collapsedViewMenu, {
+    label: '2D', popupWasOpen: 'true', popupOpen: 'false', visibility: 'hidden'
+  });
+  await evaluate(`__boards.raum.containerObj.querySelector('.lia-dgs-menu-button').click()`);
+  await sleep(300);
+  await clickAt(modeTriggerTarget);
+  assert.equal(await evaluate(`__boards.raum.containerObj.querySelector('.lia-coordinate-scene-mode-button').getAttribute('aria-expanded')`), 'true');
   await evaluate(`__boards.raum.containerObj.querySelector('.lia-coordinate-scene-mode-option[data-mode="3d"]').click()`);
   const ui = await evaluate(`(() => {
     const board=__boards.raum,c=board.containerObj,entry=__coordinateViews3d.raum;

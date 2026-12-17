@@ -2356,7 +2356,7 @@ const MENU_HEIGHT_PX = 50;
 const SIDE_MENU_WIDTH_PX = 190;
 const OBJECT_LIST_WIDTH_PX = 120;
 const MENU_TRANSITION_MS = 220;
-const DGS_STYLE_VERSION = '2026-11-03-1';
+const DGS_STYLE_VERSION = '2026-11-03-2';
 const DGS_SLIDER_DEFAULT_ANIMATION_SPEED = 1.5;
 const DGS_SLIDER_MIN_ANIMATION_SPEED = 0.25;
 const DGS_SLIDER_MAX_ANIMATION_SPEED = 10;
@@ -2764,6 +2764,10 @@ function ensureStyles(root: Document | ShadowRoot): void {
       transition: transform ${MENU_TRANSITION_MS}ms cubic-bezier(.2, .8, .2, 1);
       pointer-events: none;
       z-index: 3;
+    }
+
+    .lia-dgs-top-menu-end[aria-hidden="true"] {
+      visibility: hidden;
     }
 
     .lia-dgs-top-menu[data-open="1"] ~ .lia-dgs-top-menu-end {
@@ -21175,7 +21179,6 @@ function applyDgsToolAvailability(state: DgsState): void {
     sceneModeControls.querySelectorAll<HTMLButtonElement>('.lia-coordinate-scene-mode-button').forEach(button => {
       button.hidden = !switchable;
       button.disabled = !switchable;
-      setDgsButtonTabIndex(button, state.open && switchable);
     });
   }
   state.menuScrollSpacer.style.left = (left + 144) + 'px';
@@ -21732,6 +21735,7 @@ function setMenuOpen(state: DgsState, open: boolean): void {
   state.menuBar.dataset.open = open ? '1' : '0';
   state.menuBar.setAttribute('aria-hidden', open ? 'false' : 'true');
   state.menuEndGroup.setAttribute('aria-hidden', open ? 'false' : 'true');
+  if (!open) state.menuClip.dispatchEvent(new Event('lia-dgs-menu-close'));
   state.button.setAttribute('aria-expanded', open ? 'true' : 'false');
   state.button.classList.toggle('is-active', open);
   state.sideMenu.dataset.topOpen = open ? '1' : '0';

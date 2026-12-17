@@ -4208,11 +4208,14 @@ export function mountCoordinateView3DControls(
   const closeForPeerFlyout = (event: Event) => {
     if ((event as CustomEvent).detail?.owner !== popup) setOpen(false);
   };
+  const closeForToolbar = () => setOpen(false);
   root.addEventListener('pointerdown', closeOutside, true);
+  menuClip.addEventListener('lia-dgs-menu-close', closeForToolbar);
   container.addEventListener('lia-dgs-flyout-open', closeForPeerFlyout);
   container.addEventListener('lia-coordinate-scene-change', sync);
   const cleanup = () => {
     root.removeEventListener('pointerdown', closeOutside, true);
+    menuClip.removeEventListener('lia-dgs-menu-close', closeForToolbar);
     container.removeEventListener('lia-dgs-flyout-open', closeForPeerFlyout);
     container.removeEventListener('lia-coordinate-scene-change', sync);
     if (statusTimer) window.clearTimeout(statusTimer);
