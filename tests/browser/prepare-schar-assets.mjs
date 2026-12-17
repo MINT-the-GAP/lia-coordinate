@@ -13,6 +13,11 @@ const runtime = process.env.LIASCRIPT_RUNTIME || join(tmpdir(), 'lia-coordinate-
 const manifest = JSON.parse(readFileSync(join(root, 'tests/performance/assets.json'), 'utf8').replace(/^\uFEFF/, ''));
 const extras = [
   {
+    file: 'jsxgraph-template-1.14.4.js',
+    url: 'https://raw.githubusercontent.com/LiaTemplates/JSXGraph/3877b371fd863b12115e53da529f7128f5b060bf/dist/index.js',
+    sha256: 'be0e6d7c7037a659aa03d2bb566aa980bdb5e2a49717e6e0ec9dd3bb3cacf3ff'
+  },
+  {
     file: 'board-mode.js',
     url: 'https://raw.githubusercontent.com/MINT-the-GAP/lia-board-mode/5c473bd8c99a1bc052b39c073bb06c747bb932ee/dist/index.js',
     sha256: 'e2b5b0a94af7ef31ffd0e30b222a5da21fdf4a7d2f69ee945df419dc01a3136b'

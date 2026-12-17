@@ -15,11 +15,12 @@ node tests/scharInteractions.browser.mjs
 
 The application runtime is the web distribution included in `@liascript/exporter@2.6.32--0.16.10`. It is a reproducible integration target, not a claim that every deployed LiaScript version has been tested. Its official [npm tarball](https://registry.npmjs.org/@liascript/exporter/-/exporter-2.6.32--0.16.10.tgz) has integrity `sha512-oZqya+C+SPHl/3V2uoCaoOPBcOwIOY1Bx8317M23n3UpVPeVC0tvN00iEpWRY6XHIWzsvyKaLR+OuDX2Lpqcbg==`. The prepared index sets `window.LIA.defaultCourseURL` to `/course.md`; the test server also supports the previously exported fixture index. The runtime JavaScript and CSS checked by the preparation script byte-match the cached export used during development.
 
-The remaining asset provenance is pinned below. Full SHA-256 hashes for JSXGraph, MathJax, DynFlex, Freeze, Timer, and the Freeze coordinate adapter are recorded in [the existing manifest](../performance/assets.json); the two additional full hashes are in [the preparation script](prepare-schar-assets.mjs).
+The remaining asset provenance is pinned below. Full SHA-256 hashes for JSXGraph, MathJax, DynFlex, Freeze, Timer, and the Freeze coordinate adapter are recorded in [the existing manifest](../performance/assets.json); the additional full hashes are in [the preparation script](prepare-schar-assets.mjs).
 
 | Asset | Repository/package revision | SHA-256 prefix |
 | --- | --- | --- |
 | `jsxgraph-template.js` | [LiaTemplates/JSXGraph `f426725`](https://github.com/LiaTemplates/JSXGraph/tree/f426725ff10580b5ebdcc3230a4ca31c415faadb) | `e753abd735baa6c6` |
+| `jsxgraph-template-1.14.4.js` | [LiaTemplates/JSXGraph `3877b37`](https://github.com/LiaTemplates/JSXGraph/tree/3877b371fd863b12115e53da529f7128f5b060bf) for `node tests/boardResize.browser.mjs` | `be0e6d7c7037a659` |
 | `mathjax.js` | `mathjax@3.2.2`, `es5/tex-chtml.js` | `0a6ded5abbce1333` |
 | `dynflex.js` | [lia-DynFlex `c291e9b`](https://github.com/MINT-the-GAP/lia-DynFlex/tree/c291e9b7a6efbaa2aafb6b137b29ea42fcbfdd1f) | `f1e2622cb0b6cd69` |
 | `freeze.js` | [lia-freeze-v2 `92c42db`](https://github.com/MINT-the-GAP/lia-freeze-v2/tree/92c42dbf83d4ec0cc5780074a8b17120505faee0) | `0a0ab034e0288d0bc` |

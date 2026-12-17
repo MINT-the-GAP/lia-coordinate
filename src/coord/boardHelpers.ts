@@ -1592,6 +1592,12 @@ export function wireBoard(board: any, cfg: BoardConfig, initialBBox: number[], i
   window.__liaCoordHooks[cfg.id] = applyPublicHook;
 
 
+  // JSXGraph 1.14 looks up ClipFull on the document, which cannot see
+  // inside <jsx-graph>'s shadow root. Let the SVG viewport size its own clip.
+  const clip = board.renderer?.defs?.querySelector('clipPath[id$="_ClipFull"] > rect');
+  clip?.setAttribute('width', '100%');
+  clip?.setAttribute('height', '100%');
+
   // Initial sizing.
   const hadSavedState = restoreSavedBoardState(board, initialBBox, cfg.id);
   if (!hadSavedState) fitBoardSize(board, initialBBox, cfg.width, initialRatio, cfg.id);
