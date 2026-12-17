@@ -123,6 +123,7 @@ try {
   const loaded = new Promise(resolve => events.set('Page.loadEventFired', [resolve]));
   await send('Page.navigate', { url: 'http://127.0.0.1:' + port + '/' });
   await loaded;
+  await send('Page.bringToFront');
   await evaluate('profileReady()');
   await sleep(300);
 
@@ -1021,7 +1022,28 @@ try {
   )&&rearGuides.every(guide=>
     guide.dash!==0&&guide.opacity<.5&&guide.width<=1.1&&guide.pathLength>20&&!guide.interactive&&guide.pointerEvents==='none'
   ),JSON.stringify(projectionAfterPan.guides));
-  console.log('PASS isolated 3D pan and zoom, live object projections, shaded sphere guides, stable ranges, full-turn camera rotation, and toolbar layout');
+  const reset3D = await evaluate(`(() => {
+    const b = __boards.empty_toggle, e = __coordinateViews3d.empty_toggle;
+    const { p, q, sphere } = window.__panProjectionProbe;
+    const history = Object.values(__liaRegressionStates).find(state => state.boardId === 'empty_toggle');
+    const snapshot = () => ({
+      coordinates: [p, q].map(point => [point.X(), point.Y(), point.Z()]),
+      history: [history.undoActions.length, history.redoActions.length], planar: b.getBoundingBox()
+    });
+    __coord.setCoordinateProjection(e, 'central');
+    const before = snapshot();
+    b.containerObj.querySelector('.lia-coordinate-reset-view-button').click();
+    return { before, after: snapshot(), ranges: e.view.bbox3D, projection: e.projection,
+      mode: e.viewMode, live: e.points.has(p) && e.points.has(q) && e.sphereObjects.has(sphere),
+      camera: [e.view.az_slide.Value(), e.view.el_slide.Value()] };
+  })()`);
+  assert.deepEqual(reset3D.after, reset3D.before);
+  assert.deepEqual(reset3D.ranges, emptyToggles.viewBox);
+  assert.deepEqual(reset3D.camera, emptyToggles.camera);
+  assert.equal(reset3D.projection, 'parallel');
+  assert.equal(reset3D.mode, '3d');
+  assert.equal(reset3D.live, true);
+  console.log('PASS isolated 3D pan and zoom, view reset, live object projections, shaded sphere guides, stable ranges, full-turn camera rotation, and toolbar layout');
 
   await evaluate(`(() => {const section=document.createElement('section');section.className='linear-promotion-2d';section.style.width='620px';
     const host=document.createElement('lia-coordinate-board');host.dataset.liaCoordinateKey='linear-promotion-2d';host.dataset.spec='id=flat_linear;xmin=-4;xmax=4;ymin=-3;ymax=3;width=580';section.append(host);
@@ -1030,8 +1052,22 @@ try {
   await evaluate(`document.querySelector('.linear-promotion-2d').scrollIntoView({block:'center'})`);
   await sleep(180);
   const planarPositions = await evaluate(`(()=>{const r=__boards.flat_linear.containerObj.getBoundingClientRect();return [[r.left+r.width*.3,r.top+r.height*.7],[r.left+r.width*.55,r.top+r.height*.42],[r.left+r.width*.72,r.top+r.height*.68]]})()`);
+  // The 2D point button activates the tool directly. A view reset must
+  // neither place a point underneath the button nor deactivate that tool.
+  const resetPosition = await evaluate(`(() => {
+    const c = __boards.flat_linear.containerObj;
+    c.querySelector('.lia-dgs-point-button').click();
+    const r = c.querySelector('.lia-coordinate-reset-view-button').getBoundingClientRect();
+    return [r.left + r.width / 2, r.top + r.height / 2];
+  })()`);
+  await clickAt(resetPosition);
+  assert.deepEqual(await evaluate('Object.keys(__points.flat_linear || {})'), []);
+  assert.equal(await evaluate(`__boards.flat_linear.containerObj.querySelector('.lia-dgs-point-button').getAttribute('aria-pressed')`), 'true');
   for (const position of planarPositions) {
-    await evaluate(`(()=>{const c=__boards.flat_linear.containerObj;const b=c.querySelector('.lia-dgs-point-button');if(b.getAttribute('aria-pressed')!=='true'){b.click();c.querySelector('.lia-dgs-point-submenu .lia-dgs-geometry-tool').click()}})()`);
+    await evaluate(`(() => {
+      const button = __boards.flat_linear.containerObj.querySelector('.lia-dgs-point-button');
+      if (button.getAttribute('aria-pressed') !== 'true') button.click();
+    })()`);
     await clickAt(position);
   }
   const planarNames = await evaluate(`Object.keys(__points.flat_linear).filter(n=>__points.flat_linear[n]?.__liaDgsPointName===n).sort()`);

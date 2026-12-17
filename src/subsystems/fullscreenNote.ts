@@ -26,6 +26,7 @@ type FullscreenNoteHost = {
   fullscreenActive: boolean;
   open: boolean;
   openFrame?: number;
+  resizeObserver?: ResizeObserver;
 };
 
 type FullscreenNoteEntry = {
@@ -427,10 +428,17 @@ function applyHostLanguage(host: FullscreenNoteHost, language: FullscreenNoteLan
   host.viewport.setAttribute('aria-label', labels.title);
 }
 
+function updateNoteHeight(host: FullscreenNoteHost): void {
+  // The toggle extends 16px above the bar, even when the note is collapsed.
+  const height = host.fullscreenActive ? (host.open ? host.bar.offsetHeight : 16) + 16 : 0;
+  host.container.style.setProperty('--lia-coordinate-note-height', height + 'px');
+}
+
 function setHostOpen(host: FullscreenNoteHost, open: boolean): void {
   host.open = open;
   host.bar.dataset.open = open ? '1' : '0';
   host.toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  updateNoteHeight(host);
   applyHostLanguage(host, host.language);
 }
 
@@ -512,12 +520,18 @@ function createHost(boardId: string, board: any, container: HTMLElement, languag
     bar.addEventListener(eventName, event => event.stopPropagation());
   });
   container.appendChild(bar);
+  if (typeof ResizeObserver === 'function') {
+    host.resizeObserver = new ResizeObserver(() => updateNoteHeight(host));
+    host.resizeObserver.observe(bar);
+  }
   hosts.set(boardId, host);
   syncHostFullscreen(host);
   return host;
 }
 
 function disposeHost(host: FullscreenNoteHost): void {
+  host.resizeObserver?.disconnect();
+  host.container.style.removeProperty('--lia-coordinate-note-height');
   if (host.openFrame != null) cancelAnimationFrame(host.openFrame);
   host.entries.forEach(entry => {
     if (entry.host === host) entry.section.remove();

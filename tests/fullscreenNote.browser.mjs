@@ -216,6 +216,14 @@ try {
   assert.equal(fullscreen.liveText, 'Nachträglich gerenderter Hinweis');
 
   const noteToggle = firstBoard.locator('.lia-dgs-fullscreen-note-toggle');
+  const resetView = firstBoard.locator('.lia-coordinate-reset-view-button');
+  const checkResetPosition = async () => {
+    await resetView.click();
+    const button = await resetView.boundingBox();
+    const toggle = await noteToggle.boundingBox();
+    assert.ok(button.y + button.height < toggle.y, 'Reset view must stay above the note toggle');
+  };
+  await checkResetPosition();
   await noteToggle.click();
   await page.waitForFunction(() =>
     __boards.A1.containerObj.querySelector('.lia-dgs-fullscreen-note-bar')?.dataset.open === '0'
@@ -224,6 +232,7 @@ try {
     __boards.A1.containerObj.querySelector('.lia-dgs-fullscreen-note-toggle')
       .getAttribute('aria-expanded')
   ), 'false');
+  await checkResetPosition();
   await noteToggle.click();
   await page.waitForFunction(() =>
     __boards.A1.containerObj.querySelector('.lia-dgs-fullscreen-note-bar')?.dataset.open === '1'

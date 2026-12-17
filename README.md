@@ -677,6 +677,9 @@ user coordinates and therefore continue to follow board panning and zooming.
 
           --{{0}}--
 Renders an interactive JSXGraph coordinate plane. Supports panning, zooming, and a resize handle.
+The **Reset view** home button at the bottom left restores the original pan and zoom
+for the active view. In 3D it also restores the initial camera and projection.
+It keeps the current board size, objects, slider values, and construction history.
 The resize handle keeps the board within the available content width, while its
 manual height can grow beyond the viewport and remains available through vertical scrolling.
 

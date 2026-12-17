@@ -5991,8 +5991,8 @@ function updateDgsSolidConstructionStatus(state: DgsState, error = ''): void {
     status.setAttribute('role', 'status');
     status.setAttribute('aria-live', 'polite');
     Object.assign(status.style, {
-      position: 'absolute', left: '12px', bottom: '12px', zIndex: '20',
-      maxWidth: 'calc(100% - 36px)', padding: '7px 10px', borderRadius: '6px',
+      position: 'absolute', left: '50px', bottom: 'calc(10px + var(--lia-coordinate-note-height, 0px))', zIndex: '20',
+      maxWidth: 'calc(100% - 80px)', padding: '7px 10px', borderRadius: '6px',
       background: 'var(--lia-dgs-menu-bg, #172024)', color: 'var(--lia-dgs-neutral-color, #fff)',
       font: '14px/1.4 Arial, sans-serif', pointerEvents: 'none'
     });
@@ -20727,7 +20727,13 @@ function releaseRegressionControls(state: DgsState): void {
 function installDgs3DSceneHooks(state: DgsState): void {
   if (!state.board) return;
   state.board.__liaDgs3DHookState = state;
-  state.onSceneChange = () => {
+  state.onSceneChange = event => {
+    if ((event as CustomEvent).detail?.viewReset) {
+      // Update the saved camera without creating an undo step or discarding redo.
+      const saved = dgsConstructionStates[state.boardId];
+      if (saved) saved.scene = getDgsSceneSnapshot(state);
+      return;
+    }
     const requiredMode = state.sceneModePolicy === '2d' || state.sceneModePolicy === '3d'
       ? state.sceneModePolicy
       : null;

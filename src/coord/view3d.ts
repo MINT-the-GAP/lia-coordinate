@@ -51,6 +51,7 @@ export interface CoordinateView3DEntry {
   controlsCleanup?: () => void;
   cameraDragCleanup?: () => void;
   viewportCleanup?: () => void;
+  cancelViewportZoom?: () => void;
   viewportSignature?: string;
   decorationSignature?: string;
   decorationPanOffset?: [number, number];
@@ -180,11 +181,12 @@ function setSliderValue(slider: any, value: number): void {
   } catch (e) {}
 }
 
-function dispatchSceneChange(entry: CoordinateView3DEntry): void {
+function dispatchSceneChange(entry: CoordinateView3DEntry, viewReset = false): void {
   try {
     entry.board.containerObj.dispatchEvent(new CustomEvent('lia-coordinate-scene-change', {
       bubbles: true,
       detail: {
+        viewReset,
         mode: entry.viewMode,
         viewMode: entry.viewMode,
         projection: entry.projection,
@@ -1603,12 +1605,16 @@ function installCoordinate3DViewportSync(entry: CoordinateView3DEntry): void {
   };
   try { entry.board.on?.('boundingbox', refresh); } catch (e) {}
   container?.addEventListener('wheel', onWheel, { capture: true, passive: false });
-  entry.viewportCleanup = () => {
+  entry.cancelViewportZoom = () => {
     if (frame) window.cancelAnimationFrame(frame);
     frame = 0;
     if (decorationTimer) window.clearTimeout(decorationTimer);
     decorationTimer = 0;
     wheelDelta = 0;
+  };
+  entry.viewportCleanup = () => {
+    entry.cancelViewportZoom?.();
+    entry.cancelViewportZoom = undefined;
     try { entry.board.off?.('boundingbox', refresh); } catch (e) {}
     container?.removeEventListener('wheel', onWheel, true);
     overlayObserver?.disconnect();
@@ -1617,6 +1623,13 @@ function installCoordinate3DViewportSync(entry: CoordinateView3DEntry): void {
     overlayAnimationUntil = 0;
   };
 }
+
+function initialSpatialRanges(cfg: BoardConfig): SpatialRanges3D {
+  return normalizeSpatialRanges3D(cfg.viewport3d) || [
+    [cfg.xmin, cfg.xmax], [cfg.ymin, cfg.ymax], [cfg.zmin, cfg.zmax]
+  ];
+}
+
 export function ensureCoordinateView3D(board: any, config?: BoardConfig): CoordinateView3DEntry {
   const id = boardId(board);
   const existing = registry()[id];
@@ -1626,9 +1639,7 @@ export function ensureCoordinateView3D(board: any, config?: BoardConfig): Coordi
 
   const cfg = config || board.__liaBoardConfig;
   if (!cfg) throw new Error('The coordinate board has no 3D configuration.');
-  const spatialRanges: SpatialRanges3D = normalizeSpatialRanges3D(cfg.viewport3d) || [
-    [cfg.xmin, cfg.xmax], [cfg.ymin, cfg.ymax], [cfg.zmin, cfg.zmax]
-  ];
+  const spatialRanges = initialSpatialRanges(cfg);
   setPlanarDecorationsVisible(board, false);
 
   const hiddenPlane = {
@@ -1827,6 +1838,17 @@ function applyCameraToView(entry: CoordinateView3DEntry, camera: Camera3D): void
       updateBoardFast(entry.board);
     }
   } catch (e) {}
+}
+
+export function resetCoordinateView3D(board: any): void {
+  const entry = getCoordinateView3D(board);
+  if (!entry || entry.viewMode !== '3d') return;
+  const cfg = entry.config;
+  entry.cancelViewportZoom?.();
+  setCoordinateViewport3D(entry, initialSpatialRanges(cfg), false);
+  if (entry.projection !== cfg.projection) setCoordinateProjection(entry, cfg.projection, false);
+  setCoordinateCamera(entry, cfg.camera, false);
+  dispatchSceneChange(entry, true);
 }
 
 /** Restore 3D pan/zoom without changing the independently stored 2D bounds. */

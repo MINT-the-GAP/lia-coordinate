@@ -3,12 +3,15 @@
 // enqueue one stable call, even when the bundle has not loaded yet.
 
 import { getNeutralColor, getAccentColor } from '../shared/theme';
-import { resolveUiLanguage } from '../shared/language';
+import { onCourseLanguageChange, resolveUiLanguage } from '../shared/language';
 import { applyMacroCodeOrderLayers } from '../shared/macroLayer';
 import { parseCoordSpec } from '../shared/coordSpec';
 import type { BoardConfig } from '../shared/coordSpec';
 import { eventTargetsBoardUi } from '../shared/boardUiEvents';
-import { disposeCoordinateView3D, ensureCoordinateView3D, mountCoordinateView3DControls, setCoordinateViewMode } from './view3d';
+import {
+  disposeCoordinateView3D, ensureCoordinateView3D, mountCoordinateView3DControls,
+  resetCoordinateView3D, setCoordinateViewMode
+} from './view3d';
 import {
   disposeInteractiveCoordinateBoardsInContainer,
   disposeStaticCoordinateBoard,
@@ -823,20 +826,82 @@ function setCoordinateBoardHostMinimized(container: HTMLElement, minimized: bool
   host.style.minWidth = '0';
 }
 
-function ensureCoordinateMinimizeStyle(container: HTMLElement): void {
+function ensureCoordinateControlStyles(container: HTMLElement): void {
   try {
     const root = container.getRootNode() as Document | ShadowRoot;
-    if (!root || typeof (root as ParentNode).querySelector !== 'function') return;
-    if ((root as ParentNode).querySelector('style[data-lia-coordinate-minimize-style]')) return;
+    if (!root || typeof root.querySelector !== 'function') return;
+    if (root.querySelector('style[data-lia-coordinate-control-style]')) return;
     const style = document.createElement('style');
-    style.dataset.liaCoordinateMinimizeStyle = '1';
-    style.textContent =
-      '.lia-coordinate-minimized > :not(.lia-coordinate-restore-button) {' +
-      'display: none !important;' +
-      '}';
+    style.dataset.liaCoordinateControlStyle = '1';
+    style.textContent = `
+      .lia-coordinate-minimized > :not(.lia-coordinate-restore-button) {
+        display: none !important;
+      }
+      .lia-coordinate-reset-view-button {
+        position: absolute;
+        left: 10px;
+        bottom: calc(10px + var(--lia-coordinate-tools-height, 0px) + var(--lia-coordinate-note-height, 0px));
+        z-index: 48;
+        display: grid;
+        place-items: center;
+        box-sizing: border-box;
+        width: 30px;
+        height: 30px;
+        margin: 0;
+        padding: 0;
+        border: 2px solid currentColor;
+        border-radius: 7px;
+        color: var(--lia-dgs-neutral-color, #222);
+        background: var(--lia-dgs-menu-bg, #fff);
+        opacity: .8;
+        cursor: pointer;
+        touch-action: manipulation;
+        transition: bottom 260ms cubic-bezier(.2,.8,.2,1);
+      }
+      .lia-coordinate-reset-view-button:hover,
+      .lia-coordinate-reset-view-button:focus-visible { opacity: 1; }
+      .lia-coordinate-reset-view-button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+    `;
     if (root instanceof Document) (root.head || root.documentElement).appendChild(style);
     else root.appendChild(style);
   } catch (e) {}
+}
+
+function labelViewResetButton(button: HTMLButtonElement): void {
+  const label = resolveUiLanguage(button) === 'de' ? 'Ansicht zurücksetzen' : 'Reset view';
+  button.title = label;
+  button.setAttribute('aria-label', label);
+}
+
+function refreshViewResetLabels(): void {
+  for (const board of Object.values(window.__boards || {})) {
+    const button = board.containerObj?.querySelector(':scope > .lia-coordinate-reset-view-button');
+    if (button) labelViewResetButton(button);
+  }
+}
+
+function createViewResetButton(container: HTMLElement, reset: () => void): HTMLButtonElement {
+  ensureCoordinateControlStyles(container);
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'lia-coordinate-reset-view-button';
+  button.innerHTML = '<svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" ' +
+    'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>';
+  for (const name of [
+    'pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend',
+    'dblclick', 'keydown', 'keyup'
+  ]) {
+    button.addEventListener(name, event => event.stopPropagation());
+  }
+  button.addEventListener('click', event => {
+    event.stopPropagation();
+    reset();
+  });
+  container.appendChild(button);
+  labelViewResetButton(button);
+  onCourseLanguageChange(refreshViewResetLabels);
+  return button;
 }
 
 function styleCoordinateRestoreButton(board: any, button: HTMLButtonElement): void {
@@ -891,7 +956,6 @@ function styleCoordinateRestoreButton(board: any, button: HTMLButtonElement): vo
 function applyCoordinateBoardMinimizedAppearance(board: any): void {
   if (!board || !board.containerObj || board.__coordMinimized !== true) return;
   const container = board.containerObj as HTMLElement;
-  ensureCoordinateMinimizeStyle(container);
   container.classList.add('lia-coordinate-minimized');
   container.style.width = COORDINATE_BOARD_BUTTON_SIZE + 'px';
   container.style.height = COORDINATE_BOARD_BUTTON_SIZE + 'px';
@@ -1444,6 +1508,31 @@ export function wireBoard(board: any, cfg: BoardConfig, initialBBox: number[], i
   board.containerObj.addEventListener('keydown', handleViewportKeyDown, true);
   board.__coordViewportCleanup = cleanupViewportIntentListeners;
 
+  const resetViewButton = createViewResetButton(board.containerObj, () => {
+    if (!isCurrentBoard()) return;
+    // A queued boundingbox event from the last gesture must not overwrite
+    // the authored bounds with the aspect-fitted renderer bounds.
+    userViewportPointerActive = false;
+    userViewportIntentUntil = 0;
+    if (board.__liaSceneMode === '3d') {
+      resetCoordinateView3D(board);
+      return;
+    }
+
+    const { clientWidth, clientHeight } = board.containerObj;
+    const bbox = computeResizeBBox(clientWidth, clientHeight, initialBBox, initialBBox);
+    // JSXGraph's aspect lock preserves unequal units after a one-axis zoom.
+    // Fit both axes explicitly, then re-enable the lock for subsequent zooms.
+    board.setBoundingBox(bbox, false, 'reset');
+    board.keepaspectratio = true;
+    board.fullUpdate();
+    if (!board.__liaDgsFullscreenActive) {
+      board.__coordExportBBox = initialBBox.slice();
+      board.__restoreLockUntil = 0;
+      saveBoardState(board, cfg.id, initialBBox);
+    }
+  });
+
   function isCurrentBoard(): boolean {
     return !!board && !!board.containerObj && board.containerObj.isConnected !== false &&
       !!window.__boards && window.__boards[cfg.id] === board;
@@ -1656,6 +1745,7 @@ export function wireBoard(board: any, cfg: BoardConfig, initialBBox: number[], i
   }, 400);
 
   board.__coordCleanup = function(): void {
+    resetViewButton.remove();
     try { disposeCoordinateView3D(board); } catch (e) {}
     cleanupViewportIntentListeners();
     try { window.clearInterval(themePoll); } catch (e) {}

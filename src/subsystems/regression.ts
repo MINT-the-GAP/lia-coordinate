@@ -7801,6 +7801,8 @@ function applyLayout(state: RegressionState): void {
   const menuBorder = tone === '#fff' ? 'rgba(255,255,255,.62)' : 'rgba(0,0,0,.46)';
   const dgsMenu = state.boardContainer.querySelector<HTMLElement>('.lia-dgs-top-menu');
   const usesDgsLayout = !!dgsMenu;
+  // Standalone drawing controls occupy the bottom-left row.
+  state.boardContainer.style.setProperty('--lia-coordinate-tools-height', usesDgsLayout ? '0px' : '36px');
   const dgsMenuOpen = usesDgsLayout && dgsMenu!.dataset.open === '1';
   const dgsDivider = dgsMenu && dgsMenu.querySelector<HTMLElement>('.lia-dgs-regression-divider');
   if (dgsDivider) dgsDivider.dataset.visible = '1';
@@ -7979,6 +7981,7 @@ function disposeRegressionState(state: RegressionState): void {
   }
 
   try { state.drawLayer.remove(); } catch (e) {}
+  state.boardContainer.style.removeProperty('--lia-coordinate-tools-height');
   try { state.undoButton.remove(); } catch (e) {}
   try { state.redoButton.remove(); } catch (e) {}
   try { state.drawButton.remove(); } catch (e) {}

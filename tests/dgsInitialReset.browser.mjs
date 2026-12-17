@@ -108,6 +108,39 @@ try {
   })()`);
   assert.deepEqual(prepared, { learner: true, scharA: 4, errors: [] });
 
+  const view = await evaluate(`(() => {
+    const b = __boards.L1101A1, other = __boards.L1101A7;
+    const initial = b.getBoundingBox();
+    const button = b.containerObj.querySelector('.lia-coordinate-reset-view-button');
+    const rect = button.getBoundingClientRect();
+    b.__liaDgsZoomMode = 'horizontal';
+    b.zoomIn();
+    b.moveOrigin(-1200, 1700);
+    other.zoomOut();
+    return { initial, changed: b.getBoundingBox(), other: other.getBoundingBox(),
+      label: button.getAttribute('aria-label'), x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+  })()`);
+  assert.notDeepEqual(view.changed, view.initial);
+  assert.equal(view.label, 'Ansicht zurücksetzen');
+  for (const type of ['mousePressed', 'mouseReleased']) {
+    await send('Input.dispatchMouseEvent', { type, x: view.x, y: view.y, button: 'left', clickCount: 1 });
+  }
+  await sleep(220);
+  const resetView = await evaluate(`(() => {
+    const b = __boards.L1101A1, other = __boards.L1101A7;
+    const otherBefore = other.getBoundingBox();
+    other.containerObj.querySelector('.lia-coordinate-reset-view-button').click();
+    return { bbox: b.getBoundingBox(), stored: __coordBoardStates.L1101A1.exportBBox,
+      zoom: [b.zoomX, b.zoomY], direction: b.__liaDgsZoomMode, otherBefore,
+      learner: b.objectsList.includes(resetOld.learner), plot: b.objectsList.includes(resetOld.graph),
+      schar: __scharEntries['schar-course-schar'] === resetOld.schar, a: resetOld.schar.values.a };
+  })()`);
+  assert.deepEqual(resetView, {
+    bbox: view.initial, stored: [-6, 6, 6, -6], zoom: [1, 1], direction: 'horizontal', otherBefore: view.other,
+    learner: true, plot: true, schar: true, a: 4
+  });
+  console.log('PASS view reset preserves plotted functions, slider values, zoom direction and other boards');
+
   await evaluate(`(() => {
     __boards.L1101A1.__liaDgsRestoreInitialState();
     __boards.L1101A7.__liaDgsRestoreInitialState();
