@@ -872,15 +872,20 @@ function getOverlayMathJaxEngine(): any {
   return null;
 }
 
-function typesetOverlayMath(node: HTMLElement): Promise<void> {
+async function typesetOverlayMath(node: HTMLElement): Promise<void> {
+  // Rows are mounted synchronously after construction. MathJax SVG needs
+  // the attached label's font metrics, otherwise it produces NaNex dimensions.
+  if (!node.isConnected) {
+    await Promise.resolve();
+    if (!node.isConnected) return;
+  }
+
   const engine = getOverlayMathJaxEngine();
-  if (!engine || typeof engine.typesetPromise !== 'function') return Promise.resolve();
+  if (!engine || typeof engine.typesetPromise !== 'function') return;
 
   try {
-    return engine.typesetPromise([node]).then(function () {}).catch(function () {});
+    await engine.typesetPromise([node]);
   } catch (e) {}
-
-  return Promise.resolve();
 }
 
 function stopPanelEventPropagation(el: HTMLElement): void {

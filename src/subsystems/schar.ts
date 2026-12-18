@@ -1810,7 +1810,6 @@ function createPanel(entry: ScharEntry): HTMLElement {
   if (entry.cfg.showName) {
     const cleanName = String(entry.cfg.name || 'f').trim().replace(/\(.*$/, '').replace(/[^A-Za-z]/g, '') || 'f';
     miniName.textContent = '\\(' + cleanName + '\\)';
-    typesetMathNode(miniName);
   } else {
     miniName.textContent = '';
   }
@@ -1837,7 +1836,6 @@ function createPanel(entry: ScharEntry): HTMLElement {
     const label = document.createElement('span');
     label.className = 'lia-schar-param-label';
     label.textContent = '\\(' + name + '\\):';
-    typesetMathNode(label);
 
     const slider = document.createElement('input');
     slider.className = 'lia-schar-slider';
@@ -2165,6 +2163,8 @@ export function init(): void {
     const host = getPanelHost(entry);
     if (!host) return false;
     host.appendChild(entry.panel);
+    // MathJax SVG can only measure the parameter labels and name once mounted.
+    typesetMathNode(entry.panel);
     refreshEntry(entry);
     applyPanelMinimized(entry);
     persistScharEntryState(entry);

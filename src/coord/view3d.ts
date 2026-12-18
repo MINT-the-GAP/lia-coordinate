@@ -4041,10 +4041,10 @@ function installControlStyles(container: HTMLElement): void {
   const root = container.getRootNode() as Document | ShadowRoot;
   if (!root || typeof (root as any).appendChild !== 'function') return;
   if ((root as any).__liaCoordinate3DStyles) return;
-  (root as any).__liaCoordinate3DStyles = true;
   const style = document.createElement('style');
   style.textContent = `
     .lia-coordinate-scene-mode-switch{position:absolute;width:38px;height:38px}
+    .lia-coordinate-scene-mode-button,.lia-coordinate-scene-mode-option{place-content:center}
     .lia-coordinate-scene-mode-switch::before{content:'';position:absolute;left:-9px;top:-4.5px;width:2px;height:44px;
       border:0;border-radius:999px;background:var(--lia-dgs-theme-color,#16e0df);pointer-events:none}
     .lia-coordinate-scene-mode-switch .lia-coordinate-scene-mode-button{position:relative;left:auto!important;top:auto!important;
@@ -4071,7 +4071,9 @@ function installControlStyles(container: HTMLElement): void {
       padding:3px 6px;border-radius:5px;background:rgba(20,31,35,.92);color:#16e0df;
       font:600 13px/1.2 system-ui,sans-serif;white-space:nowrap}
   `;
-  root.appendChild(style);
+  if (root instanceof Document) (root.head || root.documentElement).appendChild(style);
+  else root.appendChild(style);
+  (root as any).__liaCoordinate3DStyles = true;
 }
 
 export function mountCoordinateView3DControls(

@@ -844,6 +844,7 @@ function ensureCoordinateControlStyles(container: HTMLElement): void {
         z-index: 48;
         display: grid;
         place-items: center;
+        place-content: center;
         box-sizing: border-box;
         width: 30px;
         height: 30px;

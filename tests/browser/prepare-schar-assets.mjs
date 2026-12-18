@@ -13,6 +13,11 @@ const runtime = process.env.LIASCRIPT_RUNTIME || join(tmpdir(), 'lia-coordinate-
 const manifest = JSON.parse(readFileSync(join(root, 'tests/performance/assets.json'), 'utf8').replace(/^\uFEFF/, ''));
 const extras = [
   {
+    file: 'mathjax-svg.js',
+    url: 'https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js',
+    sha256: 'd4295dc33744836935c1399feece5159577b34c5c8ffb9f1c6324cd82e03a882'
+  },
+  {
     file: 'jsxgraph-template-1.14.4.js',
     url: 'https://raw.githubusercontent.com/LiaTemplates/JSXGraph/3877b371fd863b12115e53da529f7128f5b060bf/dist/index.js',
     sha256: 'be0e6d7c7037a659aa03d2bb566aa980bdb5e2a49717e6e0ec9dd3bb3cacf3ff'
