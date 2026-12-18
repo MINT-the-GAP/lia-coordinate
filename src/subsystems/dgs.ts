@@ -2356,7 +2356,7 @@ const MENU_HEIGHT_PX = 50;
 const SIDE_MENU_WIDTH_PX = 190;
 const OBJECT_LIST_WIDTH_PX = 120;
 const MENU_TRANSITION_MS = 220;
-const DGS_STYLE_VERSION = '2026-11-03-2';
+const DGS_STYLE_VERSION = '2026-12-18-1';
 const DGS_SLIDER_DEFAULT_ANIMATION_SPEED = 1.5;
 const DGS_SLIDER_MIN_ANIMATION_SPEED = 0.25;
 const DGS_SLIDER_MAX_ANIMATION_SPEED = 10;
@@ -2622,6 +2622,17 @@ function ensureStyles(root: Document | ShadowRoot): void {
   style.id = 'lia-dgs-style';
   style.dataset.liaDgsStyleVersion = DGS_STYLE_VERSION;
   style.textContent = `
+    /* LiaScript sets justify-content: flex-start on buttons. Center the grid
+       track as well as the icon inside it in both document and shadow roots. */
+    .lia-dgs-menu-button,
+    .lia-dgs-geometry-button,
+    .lia-dgs-slider-animation-button,
+    .lia-dgs-side-menu-close,
+    .lia-dgs-object-list-export,
+    .lia-dgs-object-list-reset {
+      place-content: center;
+    }
+
     .lia-dgs-menu-button {
       position: absolute;
       top: 7.5px;
@@ -2782,9 +2793,7 @@ function ensureStyles(root: Document | ShadowRoot): void {
 
     .lia-dgs-top-menu-end .lia-coordinate-3d-controls {
       position: relative !important;
-      flex: 0 0 38px;
-      width: 38px;
-      height: 38px;
+      flex: 0 0 35px;
     }
 
     .lia-dgs-top-menu-scroll-spacer {
@@ -3648,6 +3657,11 @@ function ensureStyles(root: Document | ShadowRoot): void {
       line-height: 1;
     }
 
+    /* Account for the italic f's overhang and descender. */
+    .lia-dgs-function-button > span:first-child {
+      translate: .04em -.05em;
+    }
+
     .lia-dgs-slider-button {
       left: 604px;
     }
@@ -3942,6 +3956,10 @@ function ensureStyles(root: Document | ShadowRoot): void {
     .lia-dgs-geometry-tool.is-active {
       background: color-mix(in srgb, var(--lia-dgs-theme-color, currentColor) 22%, transparent);
       outline: none;
+    }
+
+    .lia-dgs-geometry-tool > :first-child {
+      justify-self: center;
     }
 
     .lia-dgs-geometry-tool svg {
@@ -4670,6 +4688,7 @@ function ensureStyles(root: Document | ShadowRoot): void {
       height: 28px;
       display: grid;
       place-items: center;
+      place-content: center;
       transition: opacity 140ms ease, filter 140ms ease;
       pointer-events: none;
     }
@@ -11827,7 +11846,7 @@ function formatDgsSliderAnimationSpeed(state: DgsState, slider: any): string {
 }
 
 const DGS_SLIDER_ANIMATION_ICONS = {
-  play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>',
+  play: '<svg viewBox="0.75 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>',
   pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"></path></svg>'
 };
 
@@ -23256,7 +23275,7 @@ function setupDGS(uid: string, spec: string, languageCode?: string): void {
   constructionColorButton.setAttribute('aria-expanded', 'false');
   constructionColorButton.title = constructionColorButton.getAttribute('aria-label') || '';
   constructionColorButton.style.setProperty('--lia-dgs-construction-color', construction3DColor);
-  constructionColorButton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+  constructionColorButton.innerHTML = '<svg viewBox="0.5 1 24 24" aria-hidden="true">' +
     '<path class="lia-dgs-color-pen" d="M4 20l4.7-1.1L19 8.6 15.4 5 5.1 15.3zM13.9 6.5l3.6 3.6"></path>' +
     '<circle class="lia-dgs-color-dot" cx="17" cy="17" r="4"></circle></svg>';
   constructionColorButton.addEventListener('pointerdown', (evt) => evt.stopPropagation());
@@ -23391,13 +23410,13 @@ function setupDGS(uid: string, spec: string, languageCode?: string): void {
   const lineLabel = text.straightLine;
   const vectorLabel = text.vector;
   const arcLabel = text.arc;
-  const arcIcon = '<svg viewBox=0,0,24,24 aria-hidden=true><path d=M5,18C7,6,16,4,20,14></path><path class=lia-dgs-cross d=M3.5,16.5l3,3M6.5,16.5l-3,3M18.5,12.5l3,3M21.5,12.5l-3,3></path></svg>';
+  const arcIcon = '<svg viewBox="0.5 1.5 24 24" aria-hidden=true><path d=M5,18C7,6,16,4,20,14></path><path class=lia-dgs-cross d=M3.5,16.5l3,3M6.5,16.5l-3,3M18.5,12.5l3,3M21.5,12.5l-3,3></path></svg>';
   const segmentIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16L18 8"></path><path class="lia-dgs-cross" d="M4.5 14.5l3 3M7.5 14.5l-3 3M16.5 6.5l3 3M19.5 6.5l-3 3"></path></svg>';
-  const rayIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18L22 5"></path><path class="lia-dgs-cross" d="M3.5 16.5l3 3M6.5 16.5l-3 3M11.5 10.5l3 3M14.5 10.5l-3 3"></path></svg>';
+  const rayIcon = '<svg viewBox="0.75 0.25 24 24" aria-hidden="true"><path d="M5 18L22 5"></path><path class="lia-dgs-cross" d="M3.5 16.5l3 3M6.5 16.5l-3 3M11.5 10.5l3 3M14.5 10.5l-3 3"></path></svg>';
   const lineIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19L22 5"></path><path class="lia-dgs-cross" d="M4.5 14.5l3 3M7.5 14.5l-3 3M16.5 6.5l3 3M19.5 6.5l-3 3"></path></svg>';
-  const vectorIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18L19 8M14.5 7.8L19 8L17.8 12.4"></path><path class="lia-dgs-cross" d="M3.5 16.5l3 3M6.5 16.5l-3 3M17.5 6.5l3 3M20.5 6.5l-3 3"></path></svg>';
-  const orthogonalIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="lia-dgs-reference" d="M3 18L21 18"></path><path d="M12 18L12 3M12 14L16 14L16 18"></path><path class="lia-dgs-cross" d="M10.5 5.5l3 3M13.5 5.5l-3 3"></path></svg>';
-  const parallelIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="lia-dgs-reference" d="M3 17L19 9"></path><path d="M5 21L21 13"></path><path class="lia-dgs-cross" d="M11.5 15.5l3 3M14.5 15.5l-3 3"></path></svg>';
+  const vectorIcon = '<svg viewBox="0 1 24 24" aria-hidden="true"><path d="M5 18L19 8M14.5 7.8L19 8L17.8 12.4"></path><path class="lia-dgs-cross" d="M3.5 16.5l3 3M6.5 16.5l-3 3M17.5 6.5l3 3M20.5 6.5l-3 3"></path></svg>';
+  const orthogonalIcon = '<svg viewBox="0 -1.5 24 24" aria-hidden="true"><path class="lia-dgs-reference" d="M3 18L21 18"></path><path d="M12 18L12 3M12 14L16 14L16 18"></path><path class="lia-dgs-cross" d="M10.5 5.5l3 3M13.5 5.5l-3 3"></path></svg>';
+  const parallelIcon = '<svg viewBox="0 3 24 24" aria-hidden="true"><path class="lia-dgs-reference" d="M3 17L19 9"></path><path d="M5 21L21 13"></path><path class="lia-dgs-cross" d="M11.5 15.5l3 3M14.5 15.5l-3 3"></path></svg>';
   const polygonIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="lia-dgs-polygon-fill" d="M5 18L12 5L19 18Z"></path><path class="lia-dgs-cross" d="M3.5 16.5l3 3M6.5 16.5l-3 3M10.5 3.5l3 3M13.5 3.5l-3 3M17.5 16.5l3 3M20.5 16.5l-3 3"></path></svg>';
   const circleIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"></circle><path class="lia-dgs-cross" d="M10.5 10.5l3 3M13.5 10.5l-3 3M17.8 10.5l3 3M20.8 10.5l-3 3"></path></svg>';
   const angleIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="lia-dgs-angle-fill" d="M4 20L14 20A10 10 0 0 0 8.3 10.9Z"></path><path d="M4 20L20 20M4 20L12 3M14 20A10 10 0 0 0 8.3 10.9"></path><path class="lia-dgs-cross" d="M2.5 18.5l3 3M5.5 18.5l-3 3M18.5 18.5l3 3M21.5 18.5l-3 3M10.5 1.5l3 3M13.5 1.5l-3 3"></path></svg>';
@@ -23409,7 +23428,7 @@ function setupDGS(uid: string, spec: string, languageCode?: string): void {
   const reflectLineIcon = '<svg viewBox=0,0,24,24 aria-hidden=true><path class=lia-dgs-reference d=M12,2V22></path><path d=M3,17L8,7M21,17L16,7M5,12H9M19,12H15></path></svg>';
   const reflectPlane3DIcon = '<svg viewBox=0,0,24,24 aria-hidden=true><path class=lia-dgs-plane-fill d=M9,3L17,6L15,21L7,18Z></path><path class=lia-dgs-reference d=M9,3L17,6L15,21L7,18Z></path><path class=lia-dgs-reference stroke-dasharray=2,2 d=M3,8L21,16></path><circle cx=3.5 cy=8.2 r=1.8></circle><circle cx=20.5 cy=15.8 r=1.8></circle></svg>';
   const reflectPointIcon = '<svg viewBox=0,0,24,24 aria-hidden=true><path class=lia-dgs-reference d=M4,18L20,6 stroke-dasharray="2 2"></path><path d=M2.5,16.5l3,3M5.5,16.5l-3,3M18.5,4.5l3,3M21.5,4.5l-3,3></path><circle cx=12 cy=12 r=1.8></circle></svg>';
-  const rotatePointIcon = '<svg viewBox=0,0,24,24 aria-hidden=true><path d=M7,17A7,7,0,1,1,18,15M18,15L18,10M18,15L13,15></path><circle class=lia-dgs-reference cx=12 cy=12 r=1.6></circle></svg>';
+  const rotatePointIcon = '<svg viewBox="-0.25 -1 24 24" aria-hidden=true><path d=M7,17A7,7,0,1,1,18,15M18,15L18,10M18,15L13,15></path><circle class=lia-dgs-reference cx=12 cy=12 r=1.6></circle></svg>';
   const dilatePointIcon = '<svg viewBox=0,0,24,24 aria-hidden=true><path class=lia-dgs-reference d=M12,12L4,19M12,12L21,4></path><circle cx=12 cy=12 r=1.6></circle><path d=M2.5,17.5l3,3M5.5,17.5l-3,3M19.5,2.5l3,3M22.5,2.5l-3,3></path></svg>';
 
   const segmentButton = document.createElement('button');
@@ -23567,10 +23586,10 @@ function setupDGS(uid: string, spec: string, languageCode?: string): void {
   menuBar.appendChild(relationSubmenu);
 
   const sectorIcon = '<svg viewBox=0,0,24,24 aria-hidden=true><path class=lia-dgs-sector-fill d=M5,19L18,19A13,13,0,0,0,10,6Z></path><path d=M5,19L18,19A13,13,0,0,0,10,6Z></path><path class=lia-dgs-cross d=M3.5,17.5l3,3M6.5,17.5l-3,3M16.5,17.5l3,3M19.5,17.5l-3,3M8.5,4.5l3,3M11.5,4.5l-3,3></path></svg>';
-  const ellipseIcon = '<svg viewBox=0,0,24,24 aria-hidden=true><ellipse cx=12 cy=12 rx=8 ry=6></ellipse><path class=lia-dgs-cross d=M5.5,10.5l3,3M8.5,10.5l-3,3M15.5,10.5l3,3M18.5,10.5l-3,3M10.5,4.5l3,3M13.5,4.5l-3,3></path></svg>';
-  const planeThreePointsIcon = '<svg viewBox=0,0,24,24 aria-hidden=true><path class=lia-dgs-plane-fill d=M3,17L8,5L21,8L16,19Z></path><path d=M3,17L8,5L21,8L16,19Z></path><path class=lia-dgs-cross d=M6.5,3.5l3,3M9.5,3.5l-3,3M19.5,6.5l3,3M22.5,6.5l-3,3M14.5,17.5l3,3M17.5,17.5l-3,3></path></svg>';
-  const planePointNormalIcon = '<svg viewBox=0,0,24,24 aria-hidden=true><path class=lia-dgs-plane-fill d=M3,17L8,9L21,11L16,19Z></path><path d=M3,17L8,9L21,11L16,19ZM12,14V3M12,3L9,6M12,3L15,6></path><path class=lia-dgs-cross d=M10.5,12.5l3,3M13.5,12.5l-3,3></path></svg>';
-  const planePointVectorsIcon = '<svg viewBox=0,0,24,24 aria-hidden=true><path class=lia-dgs-plane-fill d=M3,18L7,8L21,9L17,20Z></path><path d=M3,18L7,8L21,9L17,20Z></path><path class=lia-dgs-reference d=M7,17V8M7,8L5,11M7,8L9,11M7,17L18,12M18,12L14.5,11.5M18,12L16,15></path><path class=lia-dgs-cross d=M5.5,15.5l3,3M8.5,15.5l-3,3></path></svg>';
+  const ellipseIcon = '<svg viewBox="0 -0.75 24 24" aria-hidden=true><ellipse cx=12 cy=12 rx=8 ry=6></ellipse><path class=lia-dgs-cross d=M5.5,10.5l3,3M8.5,10.5l-3,3M15.5,10.5l3,3M18.5,10.5l-3,3M10.5,4.5l3,3M13.5,4.5l-3,3></path></svg>';
+  const planeThreePointsIcon = '<svg viewBox="0.75 0 24 24" aria-hidden=true><path class=lia-dgs-plane-fill d=M3,17L8,5L21,8L16,19Z></path><path d=M3,17L8,5L21,8L16,19Z></path><path class=lia-dgs-cross d=M6.5,3.5l3,3M9.5,3.5l-3,3M19.5,6.5l3,3M22.5,6.5l-3,3M14.5,17.5l3,3M17.5,17.5l-3,3></path></svg>';
+  const planePointNormalIcon = '<svg viewBox="0 -1 24 24" aria-hidden=true><path class=lia-dgs-plane-fill d=M3,17L8,9L21,11L16,19Z></path><path d=M3,17L8,9L21,11L16,19ZM12,14V3M12,3L9,6M12,3L15,6></path><path class=lia-dgs-cross d=M10.5,12.5l3,3M13.5,12.5l-3,3></path></svg>';
+  const planePointVectorsIcon = '<svg viewBox="0 2 24 24" aria-hidden=true><path class=lia-dgs-plane-fill d=M3,18L7,8L21,9L17,20Z></path><path d=M3,18L7,8L21,9L17,20Z></path><path class=lia-dgs-reference d=M7,17V8M7,8L5,11M7,8L9,11M7,17L18,12M18,12L14.5,11.5M18,12L16,15></path><path class=lia-dgs-cross d=M5.5,15.5l3,3M8.5,15.5l-3,3></path></svg>';
   const planeThreePointsLabel = geometryLanguage === 'de' ? 'Ebene durch drei Punkte' : 'Plane through three points';
   const planePointNormalLabel = geometryLanguage === 'de' ? 'Punkt-Normalen-Ebene' : 'Point-normal plane';
   const planePointVectorsLabel = geometryLanguage === 'de' ? 'Parameter-Ebene' : 'Point-vector plane';
@@ -23586,7 +23605,7 @@ function setupDGS(uid: string, spec: string, languageCode?: string): void {
     ? 'Kugel mit festem Radius'
     : 'Sphere with fixed radius';
   const circleThreePoints3DIcon = '<svg viewBox=0,0,24,24 aria-hidden=true><ellipse cx=12 cy=12 rx=8 ry=4.8></ellipse><path class=lia-dgs-cross d=M3.8,10.8l2.4,2.4M6.2,10.8l-2.4,2.4M10.8,6.6l2.4,2.4M13.2,6.6l-2.4,2.4M17.8,10.8l2.4,2.4M20.2,10.8l-2.4,2.4></path></svg>';
-  const circleCenterNormal3DIcon = '<svg viewBox=0,0,24,24 aria-hidden=true><ellipse cx=12 cy=14 rx=8 ry=4.5></ellipse><path class=lia-dgs-reference d=M12,14L18.5,11.5M12,14V3M12,3L9.5,6M12,3L14.5,6></path><path class=lia-dgs-cross d=M10.8,12.8l2.4,2.4M13.2,12.8l-2.4,2.4M17.3,10.3l2.4,2.4M19.7,10.3l-2.4,2.4></path></svg>';
+  const circleCenterNormal3DIcon = '<svg viewBox="0 -1.25 24 24" aria-hidden=true><ellipse cx=12 cy=14 rx=8 ry=4.5></ellipse><path class=lia-dgs-reference d=M12,14L18.5,11.5M12,14V3M12,3L9.5,6M12,3L14.5,6></path><path class=lia-dgs-cross d=M10.8,12.8l2.4,2.4M13.2,12.8l-2.4,2.4M17.3,10.3l2.4,2.4M19.7,10.3l-2.4,2.4></path></svg>';
   const sphereCenterPoint3DIcon = '<svg viewBox=0,0,24,24 aria-hidden=true><circle cx=12 cy=12 r=8></circle><ellipse class=lia-dgs-reference cx=12 cy=12 rx=8 ry=3.2></ellipse><path class=lia-dgs-reference d=M12,12L17.7,6.3></path><path class=lia-dgs-cross d=M10.8,10.8l2.4,2.4M13.2,10.8l-2.4,2.4M16.5,5.1l2.4,2.4M18.9,5.1l-2.4,2.4></path></svg>';
   const sphereFourPoints3DIcon = '<svg viewBox=0,0,24,24 aria-hidden=true><circle cx=12 cy=12 r=8></circle><ellipse class=lia-dgs-reference cx=12 cy=12 rx=8 ry=3.2></ellipse><path class=lia-dgs-reference d=M12,4C8.8,7,8.8,17,12,20M12,4C15.2,7,15.2,17,12,20></path><path class=lia-dgs-cross d=M4.2,10.8l2.4,2.4M6.6,10.8l-2.4,2.4M10.8,2.8l2.4,2.4M13.2,2.8l-2.4,2.4M17.4,10.8l2.4,2.4M19.8,10.8l-2.4,2.4M10.8,18.8l2.4,2.4M13.2,18.8l-2.4,2.4></path></svg>';
   const sphereCenterRadius3DIcon = '<svg viewBox=0,0,24,24 aria-hidden=true><circle cx=12 cy=12 r=8></circle><ellipse class=lia-dgs-reference cx=12 cy=12 rx=3.2 ry=8></ellipse><path class=lia-dgs-reference d=M5,12H19M5,9.5V14.5M19,9.5V14.5></path><path class=lia-dgs-cross d=M10.8,10.8l2.4,2.4M13.2,10.8l-2.4,2.4></path></svg>';
@@ -23594,7 +23613,7 @@ function setupDGS(uid: string, spec: string, languageCode?: string): void {
   const spatialPolygon3DIcon = '<svg viewBox=0,0,24,24 aria-hidden=true><path class=lia-dgs-plane-fill d=M3,16L8,5L20,8L17,19L7,20Z></path><path d=M3,16L8,5L20,8L17,19L7,20Z></path><path class=lia-dgs-cross d=M1.8,14.8l2.4,2.4M4.2,14.8l-2.4,2.4M6.8,3.8l2.4,2.4M9.2,3.8l-2.4,2.4M18.8,6.8l2.4,2.4M21.2,6.8l-2.4,2.4></path></svg>';
   const tetrahedron3DIcon = '<svg viewBox=0,0,24,24 aria-hidden=true><path class=lia-dgs-plane-fill d=M4,19L12,3L20,18Z></path><path d=M4,19L12,3L20,18ZM4,19L13,13L20,18M13,13L12,3></path><path class=lia-dgs-reference stroke-dasharray="2 2" d=M13,13L12,21></path></svg>';
   const pyramid3DIcon = '<svg viewBox=0,0,24,24 aria-hidden=true><path class=lia-dgs-plane-fill d=M4,16L12,20L20,16L12,13Z></path><path d=M4,16L12,3L20,16L12,20ZM12,3L12,13M4,16L12,13L20,16></path></svg>';
-  const prism3DIcon = '<svg viewBox=0,0,24,24 aria-hidden=true><path class=lia-dgs-plane-fill d=M3,17L8,7L12,18ZM12,18L17,8L21,19Z></path><path d=M3,17L8,7L12,18ZM12,18L17,8L21,19ZM3,17L12,18M8,7L17,8></path><path class=lia-dgs-reference stroke-dasharray="2 2" d=M3,17L12,18M12,18L21,19></path></svg>';
+  const prism3DIcon = '<svg viewBox="0 1 24 24" aria-hidden=true><path class=lia-dgs-plane-fill d=M3,17L8,7L12,18ZM12,18L17,8L21,19Z></path><path d=M3,17L8,7L12,18ZM12,18L17,8L21,19ZM3,17L12,18M8,7L17,8></path><path class=lia-dgs-reference stroke-dasharray="2 2" d=M3,17L12,18M12,18L21,19></path></svg>';
   const parallelepiped3DIcon = '<svg viewBox=0,0,24,24 aria-hidden=true><path class=lia-dgs-plane-fill d=M3,8L11,4L20,8L12,12ZM3,8L12,12L12,20L3,16Z></path><path d=M3,8L11,4L20,8L12,12ZM3,8V16L12,20L20,16V8M12,12V20></path></svg>';
   const cuboid3DIcon = '<svg viewBox=0,0,24,24 aria-hidden=true><path class=lia-dgs-plane-fill d=M4,7L10,3L20,7L14,11ZM4,7L14,11V20L4,16Z></path><path d=M4,7L10,3L20,7L14,11ZM4,7V16L14,20L20,16V7M14,11V20></path></svg>';
   const cylinder3DIcon = '<svg viewBox=0,0,24,24 aria-hidden=true><path class=lia-dgs-plane-fill d=M5,6A7,3,0,0,0,19,6V18A7,3,0,0,1,5,18Z></path><ellipse cx=12 cy=6 rx=7 ry=3></ellipse><path d=M5,6V18M19,6V18M5,18A7,3,0,0,0,19,18></path><path class=lia-dgs-reference stroke-dasharray="2 2" d=M5,18A7,3,0,0,1,19,18></path></svg>';
@@ -23817,7 +23836,7 @@ function setupDGS(uid: string, spec: string, languageCode?: string): void {
     '<path class=lia-dgs-root-curve d=M4,26Q16,4,28,12></path>' +
     '<path class=lia-dgs-root-mark d=M14.3,9.8L17.7,13.2M17.7,9.8L14.3,13.2></path>' +
     '</svg>';
-  const tangentIcon = '<svg viewBox=0,0,32,32 aria-hidden=true>' +
+  const tangentIcon = '<svg viewBox="0 2.65 32 32" aria-hidden=true>' +
     '<path class=lia-dgs-root-curve d=M4,25Q16,3,28,25></path>' +
     '<path d=M5,14H27></path>' +
     '<path class=lia-dgs-root-mark d=M14.3,12.3L17.7,15.7M17.7,12.3L14.3,15.7></path>' +

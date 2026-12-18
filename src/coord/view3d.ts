@@ -4043,12 +4043,11 @@ function installControlStyles(container: HTMLElement): void {
   if ((root as any).__liaCoordinate3DStyles) return;
   const style = document.createElement('style');
   style.textContent = `
-    .lia-coordinate-scene-mode-switch{position:absolute;width:38px;height:38px}
-    .lia-coordinate-scene-mode-button,.lia-coordinate-scene-mode-option{place-content:center}
+    .lia-coordinate-scene-mode-switch{position:absolute}
     .lia-coordinate-scene-mode-switch::before{content:'';position:absolute;left:-9px;top:-4.5px;width:2px;height:44px;
       border:0;border-radius:999px;background:var(--lia-dgs-theme-color,#16e0df);pointer-events:none}
     .lia-coordinate-scene-mode-switch .lia-coordinate-scene-mode-button{position:relative;left:auto!important;top:auto!important;
-      width:38px;height:38px;margin:0;padding:0;font:800 13px/1 system-ui,sans-serif;letter-spacing:-.02em}
+      margin:0;padding:0;font:800 13px/1 system-ui,sans-serif;letter-spacing:-.02em}
     .lia-coordinate-scene-mode-button[aria-expanded="true"]{color:var(--lia-dgs-theme-color,#16e0df);
       border-color:var(--lia-dgs-theme-color,#16e0df);box-shadow:inset 0 0 0 1px var(--lia-dgs-theme-color,#16e0df)}
     .lia-coordinate-scene-mode-menu{position:absolute;top:50px;z-index:68;display:none;

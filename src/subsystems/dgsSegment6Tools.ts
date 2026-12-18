@@ -94,7 +94,7 @@ function mount(menu: HTMLElement): void {
   button.setAttribute('aria-expanded', 'false');
   button.setAttribute('aria-label', de ? 'Vektoranalyse, Raumkurven und Flächen' : 'Vector analysis, spatial curves and surfaces');
   button.title = button.getAttribute('aria-label') || '';
-  button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18L12 13L19 17M12 13V4M5 18V9M19 17V8"></path><path class="lia-dgs-cross" d="M3.5 16.5l3 3M6.5 16.5l-3 3M10.5 2.5l3 3M13.5 2.5l-3 3M17.5 15.5l3 3M20.5 15.5l-3 3"></path></svg>';
+  button.innerHTML = '<svg viewBox="0 -1 24 24" aria-hidden="true"><path d="M5 18L12 13L19 17M12 13V4M5 18V9M19 17V8"></path><path class="lia-dgs-cross" d="M3.5 16.5l3 3M6.5 16.5l-3 3M10.5 2.5l3 3M13.5 2.5l-3 3M17.5 15.5l3 3M20.5 15.5l-3 3"></path></svg>';
   button.hidden = board.__liaSceneMode !== '3d';
   const divider = menu.querySelector('.lia-dgs-function-divider');
   menu.insertBefore(button, divider || null);

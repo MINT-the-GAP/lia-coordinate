@@ -102,7 +102,7 @@ export function isDgs3DAdvancedToolAvailable(
 }
 
 const groupPaths: Record<Dgs3DAdvancedGroup, string> = {
-  vector: '<path d="M3 18L10 11M10 11L6 11M10 11L10 15M10 11L19 4M19 4L15 4M19 4L19 8M3 18L19 4"/>',
+  vector: '<path d="M4 19L11 12M11 12L7 12M11 12L11 16M11 12L20 5M20 5L16 5M20 5L20 9M4 19L20 5"/>',
   measure: '<path d="M4 17L19 6M4 17L7 17M4 17L4 14M19 6L16 6M19 6L19 9M5 7A7 7 0 0 1 12 14"/><circle cx="4" cy="17" r="1.2"/><circle cx="19" cy="6" r="1.2"/>',
   analytic: '<path d="M5 18L18 18M5 18V5M5 18L15 8M15 8L11 9M15 8L14 12M11 12V18"/><circle cx="11" cy="12" r="1.4"/>',
   surface: '<path d="M3 16C7 10 11 19 21 8M4 19C8 13 12 22 22 11M6 10L4 19M11 8L9 18M16 6L14 17M21 5L19 15"/>',

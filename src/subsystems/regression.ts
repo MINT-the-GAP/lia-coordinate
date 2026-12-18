@@ -449,6 +449,7 @@ function ensureStyles(root: Document | ShadowRoot): void {
       color: inherit;
       display: grid;
       place-items: center;
+      place-content: center;
       padding: 0;
       margin: 0;
       cursor: pointer;
@@ -540,6 +541,7 @@ function ensureStyles(root: Document | ShadowRoot): void {
 
     .lia-plot-reg-item {
       width: 100%;
+      justify-content: center;
       padding: 1px 4px;
       border-radius: 999px;
       border: 1px solid rgba(255, 255, 255, 0.86);
@@ -8144,25 +8146,25 @@ function setupRegressionUI(uid: string, boardId: string, languageCode?: string):
   const undoButton = createToolbarButton(
     'lia-plot-draw-toggle lia-plot-undo-btn',
     text.undo,
-    '<svg viewBox="-4 0 24 24" aria-hidden="true" style="transform:translateX(-4px);"><path d="M21 8H10.2V4L2 12l8.2 8v-4H21V8z" fill="currentColor"></path><rect x="10.2" y="10.6" width="10.8" height="2.8" rx="1.4" fill="currentColor"></rect></svg>'
+    '<svg viewBox="-0.5 0 24 24" aria-hidden="true"><path d="M21 8H10.2V4L2 12l8.2 8v-4H21V8z" fill="currentColor"></path><rect x="10.2" y="10.6" width="10.8" height="2.8" rx="1.4" fill="currentColor"></rect></svg>'
   );
 
   const redoButton = createToolbarButton(
     'lia-plot-draw-toggle lia-plot-redo-btn',
     text.redo,
-    '<svg viewBox="-4 0 24 24" aria-hidden="true" style="transform:translateX(-4px);"><path d="M3 8h10.8V4l8.2 8-8.2 8v-4H3V8z" fill="currentColor"></path><rect x="3" y="10.6" width="10.8" height="2.8" rx="1.4" fill="currentColor"></rect></svg>'
+    '<svg viewBox="0.5 0 24 24" aria-hidden="true"><path d="M3 8h10.8V4l8.2 8-8.2 8v-4H3V8z" fill="currentColor"></path><rect x="3" y="10.6" width="10.8" height="2.8" rx="1.4" fill="currentColor"></rect></svg>'
   );
 
   const drawButton = createToolbarButton(
     'lia-plot-draw-toggle lia-plot-draw-btn',
     text.freehandDrawing,
-    '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="ico-stroke" d="M4 20l4.7-1.1L19 8.6 15.4 5 5.1 15.3z"></path><path class="ico-stroke" d="M13.9 6.5l3.6 3.6"></path><circle class="ico-color-dot" cx="16.5" cy="16.5" r="4.5"></circle></svg>'
+    '<svg viewBox="0.5 1 24 24" aria-hidden="true"><path class="ico-stroke" d="M4 20l4.7-1.1L19 8.6 15.4 5 5.1 15.3z"></path><path class="ico-stroke" d="M13.9 6.5l3.6 3.6"></path><circle class="ico-color-dot" cx="16.5" cy="16.5" r="4.5"></circle></svg>'
   );
 
   const eraseButton = createToolbarButton(
     'lia-plot-draw-toggle lia-plot-erase-toggle',
     text.eraseObjectOrStroke,
-    '<svg viewBox="0 0 24 24" aria-hidden="true" style="transform:translate(-1px, -2px);"><path class="ico-stroke" d="M6.2 15.7l8-8a2 2 0 0 1 2.8 0l3.1 3.1a2 2 0 0 1 0 2.8L13.4 20.3H9.3l-3.1-3.1a2 2 0 0 1 0-1.5z"></path><path class="ico-stroke" d="M9.2 20.3h8"></path><path class="ico-stroke" d="M10 13.9l5.7 5.7"></path></svg>'
+    '<svg viewBox="1.25 1.75 24 24" aria-hidden="true"><path class="ico-stroke" d="M6.2 15.7l8-8a2 2 0 0 1 2.8 0l3.1 3.1a2 2 0 0 1 0 2.8L13.4 20.3H9.3l-3.1-3.1a2 2 0 0 1 0-1.5z"></path><path class="ico-stroke" d="M9.2 20.3h8"></path><path class="ico-stroke" d="M10 13.9l5.7 5.7"></path></svg>'
   );
 
   const toolsButton = createToolbarButton(

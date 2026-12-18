@@ -26,15 +26,41 @@ async function checkLabels(page, selector, count) {
   }
 }
 
-async function checkCentered(button) {
-  const offset = await button.evaluate(el => {
-    const range = document.createRange();
-    range.selectNodeContents(el);
-    const box = el.getBoundingClientRect();
-    const content = range.getBoundingClientRect();
-    return content.left + content.width / 2 - box.left - box.width / 2;
+async function checkCenteredControls(page) {
+  const measured = await page.evaluate(() => {
+    const host = __boards.plot.containerObj;
+    const offsets = [];
+    for (const button of host.querySelectorAll(
+      '.lia-dgs-menu-button, .lia-dgs-geometry-button, .lia-plot-draw-toggle, .lia-coordinate-reset-view-button'
+    )) {
+      const box = button.getBoundingClientRect();
+      if (!box.width || !box.height) continue;
+      const icon = button.firstElementChild;
+      const range = document.createRange();
+      range.selectNodeContents(button);
+      const bounds = icon ? icon.getBoundingClientRect() : range.getBoundingClientRect();
+      let x = bounds.left + bounds.width / 2;
+      let y = bounds.top + bounds.height / 2;
+      // A centered SVG can still contain an off-center drawing.
+      if (icon instanceof SVGSVGElement) {
+        const ink = icon.getBBox();
+        const center = new DOMPoint(ink.x + ink.width / 2, ink.y + ink.height / 2)
+          .matrixTransform(icon.getScreenCTM());
+        x = center.x;
+        y = center.y;
+      }
+      offsets.push({
+        name: button.className,
+        dx: x - box.left - box.width / 2,
+        dy: y - box.top - box.height / 2
+      });
+    }
+    return offsets;
   });
-  assert.ok(Math.abs(offset) < 1, `Button content shifted by ${offset}px`);
+  assert.ok(measured.length >= 20, 'Expected the complete toolbar');
+  for (const { name, dx, dy } of measured) {
+    assert.ok(Math.abs(dx) <= 1 && Math.abs(dy) <= 1, `${name} shifted by (${dx}, ${dy})px`);
+  }
 }
 
 const browser = await chromium.launch({ executablePath, headless: true });
@@ -66,8 +92,7 @@ try {
     const mode = page.locator('.lia-coordinate-scene-mode-button');
     const reset = page.locator('.lia-coordinate-reset-view-button');
     await mode.click();
-    await checkCentered(mode);
-    await checkCentered(reset);
+    await checkCenteredControls(page);
     await page.locator('.lia-coordinate-scene-mode-option[data-mode="2d"]').click();
 
     const points = await page.evaluate(source => {
